@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Форма заявки</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(0,0,0,0.4);
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 20px black;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: none;
+            height: 100px;
+        }
+
+        button {
+            background: #00ffcc;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #00ccaa;
+        }
+
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Заявка</h1>
+    <input type="text" id="name" placeholder="Ваше ім'я">
+    <input type="text" id="phone" placeholder="Номер телефону">
+    <textarea id="message" placeholder="Ваше повідомлення"></textarea>
+    <button onclick="sendToTelegram()">Відправити</button>
+    <div class="status" id="status"></div>
+</div>
+
+<script>
+    function sendToTelegram() {
+        const name = document.getElementById("name").value;
+        const phone = document.getElementById("phone").value;
+        const message = document.getElementById("message").value;
+        const status = document.getElementById("status");
+
+        if (!name || !phone || !message) {
+            status.innerText = "❌ Заповніть всі поля!";
+            return;
+        }
+
+        // ============================
+        // ⚠️ ВСТАВ СЮДИ API ТОКЕН БОТА
+        const BOT_TOKEN = "ТУТ_ВСТАВ_API_Бота";
+        // ⚠️ ВСТАВ СЮДИ CHAT ID
+        const CHAT_ID = "ТУТ_ВСТАВ_CHAT_ID";
+        // ============================
+
+        const text = `
+📩 Нова заявка:
+👤 Ім'я: ${name}
+📞 Телефон: ${phone}
+💬 Повідомлення: ${message}
+        `;
+
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+        fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                chat_id: CHAT_ID,
+                text: text
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.ok) {
+                status.innerText = "✅ Заявка відправлена!";
+                document.getElementById("name").value = "";
+                document.getElementById("phone").value = "";
+                document.getElementById("message").value = "";
+            } else {
+                status.innerText = "❌ Помилка відправки!";
+            }
+        })
+        .catch(error => {
+            status.innerText = "❌ Помилка з'єднання!";
+        });
+    }
+</script>
+
+</body>
+</html>
